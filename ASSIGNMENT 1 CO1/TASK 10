@@ -1,0 +1,67 @@
+Comparing getpid() and an ordinary function
+
+#include <stdio.h>
+#include <unistd.h>
+
+#define N 1000000
+
+int ordinary_function(int x)
+{
+    return x + 1;
+}
+
+int main(void)
+{
+    volatile int result = 0;
+
+    for (int i = 0; i < N; i++)
+    {
+        result += getpid();
+    }
+
+    printf("getpid loop completed: %d\n", result);
+
+    result = 0;
+
+    for (int i = 0; i < N; i++)
+    {
+        result += ordinary_function(i);
+    }
+
+    printf("ordinary function loop completed: %d\n", result);
+
+Measuring the creation of 1,000 processes
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main(void)
+{
+    for (int i = 0; i < 1000; i++)
+    {
+        pid_t pid = fork();
+
+        if (pid < 0)
+        {
+            perror("fork");
+            return 1;
+        }
+
+        if (pid == 0)
+        {
+            _exit(0);
+        }
+        else
+        {
+            waitpid(pid, NULL, 0);
+        }
+    }
+
+    printf("1000 child processes completed\n");
+
+    return 0;
+}
+    return 0;
+}
